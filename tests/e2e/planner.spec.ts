@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { formatInTimeZone } from "date-fns-tz";
 const userId = "00000000-0000-4000-8000-000000000001";
 const user = {
   id: userId,
@@ -219,8 +220,7 @@ test("calendar creation, date editing, and dragging persist", async ({
 }) => {
   const state = await mockBackend(page);
   await page.goto("/calendar");
-  const now = new Date();
-  const month = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  const month = formatInTimeZone(new Date(), "Europe/Istanbul", "yyyy-MM");
   const sourceDate = `${month}-10`,
     targetDate = `${month}-12`;
   await page

@@ -1,5 +1,7 @@
 # Pusula · Kişisel hedef ve planlama
 
+[Canlı uygulama](https://pusula-planner.vercel.app) · [GitHub deposu](https://github.com/EmirrAydogdu/pusula-planner)
+
 Türkçe arayüzlü; hedef, alt hedef, görev, kategori ve takvimi tek yerde birleştiren Next.js uygulaması. Veriler Supabase PostgreSQL’de, oturumlar Supabase Authentication’da tutulur. Uygulamanın kalıcı örnek verisi veya localStorage tabanlı veri deposu yoktur.
 
 ## Yerelde çalıştırma

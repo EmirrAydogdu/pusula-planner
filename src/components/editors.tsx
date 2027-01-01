@@ -67,6 +67,13 @@ export function EditorProvider({ children }: { children: ReactNode }) {
         onOpenChange={(open) => {
           if (!open && !busy) setEditor(null);
         }}
+        description={
+          editor?.kind === "task"
+            ? editor.value.parentTaskId
+              ? "Bu görevin altına yeni bir adım ekle."
+              : "Önce ana görevini oluştur. Alt adımları görev ekranından ekleyebilirsin."
+            : undefined
+        }
         title={
           editor
             ? `${editor.value.id ? "Düzenle" : "Yeni"} · ${{ category: "Kategori", goal: "Hedef", task: "Görev" }[editor.kind]}`
@@ -521,25 +528,27 @@ function EditorForm({
                       göreve taşıyın.
                     </p>
                   )}
-                <Field label="Üst görev (isteğe bağlı)">
-                  <Select
-                    value={selectedParent}
-                    onChange={(e) => setSelectedParent(e.target.value)}
-                  >
-                    <option value="">Üst görev yok</option>
-                    {tasks
-                      .filter(
-                        (t) =>
-                          (t.goalId || "") === selectedGoal &&
-                          !forbiddenTasks.includes(t.id),
-                      )
-                      .map((t) => (
-                        <option key={t.id} value={t.id}>
-                          {t.title}
-                        </option>
-                      ))}
-                  </Select>
-                </Field>
+                {editor.value.id && (
+                  <Field label="Üst görev (isteğe bağlı)">
+                    <Select
+                      value={selectedParent}
+                      onChange={(e) => setSelectedParent(e.target.value)}
+                    >
+                      <option value="">Üst görev yok</option>
+                      {tasks
+                        .filter(
+                          (t) =>
+                            (t.goalId || "") === selectedGoal &&
+                            !forbiddenTasks.includes(t.id),
+                        )
+                        .map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.title}
+                          </option>
+                        ))}
+                    </Select>
+                  </Field>
+                )}
                 <label className="flex items-center gap-2 text-sm">
                   <input
                     type="checkbox"
@@ -588,16 +597,20 @@ function EditorForm({
                   Saat dilimi: {timeZone}. Tüm gün bitiş tarihi dahildir.
                   Tarihleri boş bırakabilirsin.
                 </p>
-                <Field label="Ara hedef değeri (isteğe bağlı)">
-                  <Input
-                    name="targetValue"
-                    type="number"
-                    step="any"
-                    min="0"
-                    defaultValue={editor.value.targetValue ?? ""}
-                    placeholder="Örn. bu tarihe kadar toplam 20.000"
-                  />
-                </Field>
+                {(editor.value.parentTaskId ||
+                  editor.value.goalId ||
+                  editor.value.id) && (
+                  <Field label="Ara hedef değeri (isteğe bağlı)">
+                    <Input
+                      name="targetValue"
+                      type="number"
+                      step="any"
+                      min="0"
+                      defaultValue={editor.value.targetValue ?? ""}
+                      placeholder="Örn. bu tarihe kadar toplam 20.000"
+                    />
+                  </Field>
+                )}
               </>
             )}
           </>

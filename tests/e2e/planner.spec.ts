@@ -181,31 +181,24 @@ test("category, numeric goal, task CRUD and calendar views", async ({
     page.getByRole("heading", { name: "Tarihsiz görevler", exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button")
+    .getByRole("link")
     .filter({ hasText: "Aylık bütçeyi hazırla" })
     .first()
     .click();
+  await page.getByRole("button", { name: "Düzenle", exact: true }).click();
   await page.getByLabel("Başlık *", { exact: true }).fill("Bütçe kontrolü");
   await page.getByRole("button", { name: "Kaydet", exact: true }).click();
   await expect(page.getByText("Bütçe kontrolü", { exact: true })).toBeVisible();
-  await page
-    .getByRole("button")
-    .filter({ hasText: "Bütçe kontrolü" })
-    .first()
-    .click();
+  await page.getByRole("button", { name: "Düzenle", exact: true }).click();
   await page.getByRole("button", { name: "Sil", exact: true }).click();
   await expect(page.getByRole("alertdialog")).toBeVisible();
   await page.getByRole("button", { name: "Vazgeç", exact: true }).click();
   expect(state.tasks).toHaveLength(1);
-  await page
-    .getByRole("button")
-    .filter({ hasText: "Bütçe kontrolü" })
-    .first()
-    .click();
+  await page.getByRole("button", { name: "Düzenle", exact: true }).click();
   await page.getByRole("button", { name: "Sil", exact: true }).click();
   await page.getByRole("button", { name: "Kaydı sil", exact: true }).click();
   await expect(
-    page.getByText("Tarihsiz görev yok", { exact: true }),
+    page.getByText("Görev bulunamadı", { exact: true }),
   ).toBeVisible();
   expect(state.tasks).toHaveLength(0);
   const overflow = await page.evaluate(
@@ -305,4 +298,50 @@ test("failed save keeps dialog data and shows error", async ({ page }) => {
       { exact: true },
     ),
   ).toBeVisible();
+});
+
+test("parent task opens a detail screen and children stay contextual", async ({
+  page,
+  isMobile,
+}) => {
+  const state = await mockBackend(page);
+  await page.goto("/tasks");
+  await page.getByRole("button", { name: "Yeni görev", exact: true }).click();
+  await expect(
+    page.getByLabel("Üst görev (isteğe bağlı)", { exact: true }),
+  ).toHaveCount(0);
+  await page.getByLabel("Başlık *", { exact: true }).fill("Seyahati planla");
+  await page.getByRole("button", { name: "Kaydet", exact: true }).click();
+  expect(state.tasks[0].parentTaskId).toBeNull();
+  await page.getByRole("link").filter({ hasText: "Seyahati planla" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Alt görevler", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Alt görev ekle", exact: true })
+    .click();
+  await page.getByLabel("Başlık *", { exact: true }).fill("Biletleri al");
+  await page.getByRole("button", { name: "Kaydet", exact: true }).click();
+  expect(state.tasks[1].parentTaskId).toBe(state.tasks[0].id);
+  await expect(
+    page.getByRole("link").filter({ hasText: "Biletleri al" }),
+  ).toBeVisible();
+  await navigate(page, "Görevler", isMobile);
+  await expect(page.getByText("0/1 alt görev", { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole("link").filter({ hasText: "Biletleri al" }),
+  ).toHaveCount(0);
+  await page.getByLabel("Alt görevleri göster", { exact: true }).check();
+  await expect(
+    page.getByText("Alt görev · Seyahati planla", { exact: true }),
+  ).toBeVisible();
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth > innerWidth,
+    ),
+  ).toBe(false);
+  await page.screenshot({
+    path: test.info().outputPath("task-cards.png"),
+    fullPage: true,
+  });
 });

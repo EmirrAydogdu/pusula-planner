@@ -6,14 +6,12 @@ import {
   Check,
   Circle,
   GripVertical,
-  ListTree,
-  Plus,
+  ChevronRight,
+  CornerDownRight,
 } from "lucide-react";
 import Link from "next/link";
 import { usePlanner } from "./planner-provider";
-import { useEditor } from "./editors";
 import { CategoryBadge } from "./shared";
-import { Button } from "./ui/button";
 import type { Task } from "@/lib/types";
 import { priorityLabels, statusLabels } from "@/lib/types";
 import { displayDate, isOverdue } from "@/lib/planner";
@@ -31,7 +29,6 @@ export function TaskList({
   showChildren?: boolean;
 }) {
   const { categories, tasks, profile, saveTask, reorderTasks } = usePlanner();
-  const { openTask } = useEditor();
   const [busy, setBusy] = useState(false),
     [dragged, setDragged] = useState<string | null>(null);
   const timeZone = profile?.timeZone || "Europe/Istanbul";
@@ -44,12 +41,12 @@ export function TaskList({
     setBusy(false);
   }
   return (
-    <div aria-busy={busy} className="divide-y divide-border">
+    <div aria-busy={busy} className="space-y-2">
       {items.map((task, index) => (
         <div key={task.id}>
           <div
             className={cn(
-              "group flex min-w-0 items-center gap-3 py-3.5",
+              "group flex min-w-0 items-center gap-3 rounded-2xl border border-border/60 bg-card/90 px-4 py-4 shadow-[0_3px_16px_-10px_rgba(0,0,0,0.18)] transition-shadow hover:shadow-md motion-reduce:transition-none",
               busy && "pointer-events-none opacity-60",
             )}
             onDragOver={(e) => {
@@ -103,8 +100,8 @@ export function TaskList({
             >
               {task.status === "completed" && <Check className="size-3" />}
             </button>
-            <button
-              onClick={() => openTask(task)}
+            <Link
+              href={`/tasks/${task.id}`}
               className="min-w-0 flex-1 text-left"
             >
               <span
@@ -117,6 +114,31 @@ export function TaskList({
               >
                 {task.title}
               </span>
+              {task.parentTaskId && (
+                <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary/8 px-2 py-0.5 text-[10px] text-primary">
+                  <CornerDownRight className="size-3" />
+                  Alt görev ·{" "}
+                  {tasks.find((parent) => parent.id === task.parentTaskId)
+                    ?.title || "Üst görev"}
+                </span>
+              )}
+              {tasks.some((child) => child.parentTaskId === task.id) && (
+                <span className="mt-1 inline-flex rounded-full bg-muted px-2 py-0.5 text-[10px] text-muted-foreground">
+                  {
+                    tasks.filter(
+                      (child) =>
+                        child.parentTaskId === task.id &&
+                        child.status === "completed",
+                    ).length
+                  }
+                  /
+                  {
+                    tasks.filter((child) => child.parentTaskId === task.id)
+                      .length
+                  }{" "}
+                  alt görev
+                </span>
+              )}
               <span className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
                 <CategoryBadge
                   category={categories.find((c) => c.id === task.categoryId)}
@@ -124,14 +146,14 @@ export function TaskList({
                 {!compact && (
                   <span className="text-[10px] text-muted-foreground">
                     {statusLabels[task.status]}
-                    {task.parentTaskId ? " · Alt görev" : ""}
+
                     {task.targetValue !== null
                       ? ` · Ara hedef: ${task.targetValue.toLocaleString("tr-TR")}`
                       : ""}
                   </span>
                 )}
               </span>
-            </button>
+            </Link>
             <div className="shrink-0 text-right">
               <span
                 className={cn(
@@ -159,40 +181,10 @@ export function TaskList({
                 {priorityLabels[task.priority]}
               </span>
             </div>
-            {!compact && (
-              <>
-                <Button
-                  asChild
-                  variant="ghost"
-                  size="sm"
-                  className="px-1"
-                  title="Alt görevleri gör"
-                >
-                  <Link
-                    href={`/tasks/${task.id}`}
-                    aria-label={`${task.title}: alt görevleri gör`}
-                  >
-                    <ListTree className="size-3.5" />
-                  </Link>
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="hidden px-1 sm:inline-flex"
-                  title="Alt görev ekle"
-                  aria-label={`${task.title}: alt görev ekle`}
-                  onClick={() =>
-                    openTask({
-                      parentTaskId: task.id,
-                      goalId: task.goalId,
-                      categoryId: task.categoryId,
-                    })
-                  }
-                >
-                  <Plus className="size-3.5" />
-                </Button>
-              </>
-            )}
+            <ChevronRight
+              className="size-4 shrink-0 text-muted-foreground/50"
+              aria-hidden="true"
+            />
             {sortable && (
               <div className="flex flex-col">
                 <button

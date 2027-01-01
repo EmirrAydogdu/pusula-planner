@@ -63,7 +63,7 @@ Adres: [http://127.0.0.1:3000](http://127.0.0.1:3000). Supabase bilgileri olmada
 
 - **Genel Bakış:** Veritabanından gelen kayıtlarla hedef ve görev sayıları, gecikmeler, bugünün görevleri, sonraki 7 günün planları ve kategori ilerlemeleri. Yıl bilgileri profil saat dilimine göre hesaplanır.
 - **Hedefler:** Tamamlanma, sayısal veya alt görev / hedef bazlı ilerleme. Kart başlığı ayrıntıları açar; üç nokta düzenleme formunu açar. Alt hedefler hedef ayrıntısından eklenir.
-- **Görevler:** Bağımsız veya bir hedefe bağlı görevler. Başlığa tıklayarak düzenleme; kutucukla tamamlama; arama ve kategori, durum, öncelik, gün filtreleri. Bitiş tarihi varsa gecikme bu tarihe, yoksa başlangıca göre hesaplanır.
+- **Görevler:** Bağımsız veya bir hedefe bağlı görevler. Başlığa tıklayarak ayrıntı ve alt görevler; ayrıntı ekranından düzenleme; kutucukla tamamlama; arama ve kategori, durum, öncelik, gün filtreleri. Bitiş tarihi varsa gecikme bu tarihe, yoksa başlangıca göre hesaplanır.
 - **Alt görevler:** Hedef veya görev ayrıntısında + ile oluşturulur. Tutamaktan sürüklenerek ya da yukarı/aşağı oklarıyla sıralanır. Sıralama tek PostgreSQL işlemi ile kaydedilir.
 - **Takvim:** Ay, hafta, gün ve ajanda. Boş alana tıklayın veya bir aralık seçin. Görevleri sürükleyin veya kenarlarından süreyi değiştirin. Kayıt tıklaması düzenleme formunu açar. Hedefler `◎` ve kesik kenarlıkla ayrılır; hedef tarihleri formdan düzenlenir. Tarihsiz görevler altta listelenir. Mobilde sürükleme için kısa süre basılı tutun.
 - **Kategoriler:** Renk, ikon, açıklama, arşivleme ve silme. Arşiv kategorileri yeni kayıtlarda seçilmez; mevcut kayıtlarda ve filtrelerde kalır.

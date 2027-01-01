@@ -19,7 +19,8 @@ export function Dialog({
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]" />
-        <DialogPrimitive.Content className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl border bg-card p-6 shadow-2xl">
+        <DialogPrimitive.Content className="fixed bottom-3 left-1/2 z-50 max-h-[88dvh] w-[calc(100%-1.5rem)] max-w-xl -translate-x-1/2 overflow-y-auto rounded-[28px] border border-border/60 bg-card/95 p-6 shadow-[0_24px_80px_-24px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2">
+          <div aria-hidden="true" className="mx-auto -mt-2 mb-4 h-1 w-9 rounded-full bg-muted-foreground/25 sm:hidden" />
           <DialogPrimitive.Title className="pr-8 text-xl font-semibold tracking-tight">
             {title}
           </DialogPrimitive.Title>

@@ -139,7 +139,7 @@ export default function GoalDetailPage({
           alt görev ekle.
         </p>
         {childTasks.length ? (
-          <TaskList items={childTasks} sortable showChildren />
+          <TaskList items={childTasks} sortable />
         ) : (
           <EmptyState
             title="İlk adımı belirle"

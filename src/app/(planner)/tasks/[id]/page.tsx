@@ -44,7 +44,7 @@ export default function TaskDetailPage({
         {task.parentTaskId ? "Üst göreve dön" : "Tüm görevler"}
       </Link>
       <PageHeader
-        eyebrow="GÖREV AYRINTISI"
+        eyebrow={task.parentTaskId ? "ALT GÖREV" : "ANA GÖREV"}
         title={task.title}
         description={
           task.description || "Adımlarını belirle, planını hayata geçir."
@@ -56,7 +56,7 @@ export default function TaskDetailPage({
           </Button>
         }
       />
-      <div className="mb-8 flex flex-wrap items-center gap-5 rounded-xl border bg-card p-5 text-xs text-muted-foreground">
+      <div className="mb-8 flex flex-wrap items-center gap-5 rounded-3xl border border-border/60 bg-card/90 p-5 shadow-[0_8px_30px_-20px_rgba(0,0,0,0.2)] text-xs text-muted-foreground">
         <CategoryBadge category={category} />
         <span>{statusLabels[task.status]}</span>
         <span>{priorityLabels[task.priority]} öncelik</span>
@@ -73,7 +73,7 @@ export default function TaskDetailPage({
           <span>Ara hedef: {task.targetValue.toLocaleString("tr-TR")}</span>
         )}
       </div>
-      <section className="rounded-xl border bg-card p-5">
+      <section className="rounded-3xl border border-border/60 bg-card/90 p-5 shadow-[0_8px_30px_-20px_rgba(0,0,0,0.2)]">
         <SectionTitle
           action={
             <Button
@@ -95,11 +95,11 @@ export default function TaskDetailPage({
           Alt görevler
         </SectionTitle>
         <p className="mb-3 text-[11px] text-muted-foreground">
-          Tutamaktan sürükleyerek veya oklarla sırala. Alt görevler üst görevi
-          otomatik tamamlamaz.
+          {children.filter((child) => child.status === "completed").length} /{" "}
+          {children.length} adım tamamlandı
         </p>
         {children.length ? (
-          <TaskList items={children} sortable showChildren />
+          <TaskList items={children} sortable />
         ) : (
           <EmptyState
             title="Görevini küçük adımlara ayır"
